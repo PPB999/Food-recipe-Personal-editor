@@ -22,20 +22,22 @@ const RecipeCard = ({ recipe }: RecipeCardProps) => {
   };
 
   return (
-    <div className="w-40 overflow-hidden rounded-lg shadow-lg">
-      <Link to={`/recipe/${recipe.ID}`} className="block">
+    <div className="flex h-full w-40 flex-col overflow-hidden rounded-lg shadow-lg">
+      <Link to={`/recipe/${recipe.ID}`} className="flex flex-1 flex-col">
         <img
           className="w-full h-40 object-cover"
           src={recipe.image}
           alt={recipe.name}
         />
 
-        <div className="p-4">
+        <div className="flex flex-1 flex-col p-4">
           <p className="text-[20px]">NO.{recipe.ID}</p>
-          <h1 className="font-bold text-[20px]">{recipe.name}</h1>
+          <h1 className="line-clamp-3 min-h-18 font-bold text-[20px] leading-6">
+            {recipe.name}
+          </h1>
         </div>
       </Link>
-      <div className="px-4 pb-4">
+      <div className="px-4 pb-4 mt-auto">
         <button
           type="button"
           onClick={handleSave}

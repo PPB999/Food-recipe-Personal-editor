@@ -3,8 +3,27 @@ import RecipeCardSearch from "../../components/recipeSearch/RecipeCardSearch";
 import SearchForm from "../../components/search/SearchForm";
 import { useState } from "react";
 import { useRecipes } from "../../context/RecipeContext";
+import { getRecipes } from "../../services/recipeApiService";
+import type { ApiRecipe } from "../../types/recipeApi";
 
 const Home = () => {
+  const [apiRecipes, setApiRecipes] = useState<ApiRecipe[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSearch = async (searchRecipe: string, limits: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getRecipes(searchRecipe, limits);
+      setApiRecipes(data);
+    } catch (error) {
+      setError("Failed to load recipes, try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const [recipeSearch, setRecipeSearch] = useState("");
   const { recipes } = useRecipes();
 
@@ -18,6 +37,7 @@ const Home = () => {
         <SearchForm
           recipeSearch={recipeSearch}
           setRecipeSearch={setRecipeSearch}
+          onSearch={handleSearch}
         />
         {recipeSearch.trim() !== "" && (
           <div className="absolute left-4 right-4 mt-3 overflow-hidden rounded-2xl border border-stone-200 bg-white p-2 shadow-lg shadow-stone-900/5">
@@ -37,10 +57,24 @@ const Home = () => {
           </div>
         )}
       </div>
-      <div className="w-full flex flex-row flex-wrap gap-10 justify-center">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8 xl:grid-cols-4">
         {recipes.map((recipe) => (
           <RecipeCard key={recipe.ID} recipe={recipe} />
         ))}
+      </div>
+      <div>
+        {loading && <p>Loading recipes</p>}
+        {error && <p>{error}</p>}
+        {!loading && !error && apiRecipes.length > 0 && (
+          <div>
+            {apiRecipes.map((recipe) => (
+              <div key={recipe.id}>
+                <h3>{recipe.name}</h3>
+                <p>{recipe.description}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

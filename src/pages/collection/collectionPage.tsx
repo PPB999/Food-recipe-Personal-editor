@@ -12,12 +12,12 @@ const Collection = () => {
       </div>
 
       {collectionRecipes.length > 0 ? (
-        <div className="flex flex-row flex-wrap justify-center gap-8">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8 xl:grid-cols-4">
           {collectionRecipes.map((item) => (
             <Link
               key={item.collectionID}
               to={`/profile/collectionPage/${item.collectionID}`}
-              className="block w-40 overflow-hidden rounded-lg bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+              className="flex h-full w-40 flex-col overflow-hidden rounded-lg bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
             >
               <img
                 src={item.recipe.image}
@@ -28,7 +28,7 @@ const Collection = () => {
                 <p className="text-sm text-stone-500">
                   Collection NO.{item.collectionID}
                 </p>
-                <h2 className="mt-1 font-bold text-[#302A25]">
+                <h2 className="mt-1 line-clamp-3 min-h-18 font-bold leading-6 text-[#302A25]">
                   {item.recipe.name}
                 </h2>
               </div>
