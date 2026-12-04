@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRecipes } from "../../context/RecipeContext";
 import { getRecipes } from "../../services/recipeApiService";
 import type { ApiRecipe } from "../../types/recipeApi";
+import RecipeCardApi from "../../components/recipe/RecipeCardApi";
 
 const Home = () => {
   const [apiRecipes, setApiRecipes] = useState<ApiRecipe[]>([]);
@@ -66,12 +67,9 @@ const Home = () => {
         {loading && <p>Loading recipes</p>}
         {error && <p>{error}</p>}
         {!loading && !error && apiRecipes.length > 0 && (
-          <div>
+          <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {apiRecipes.map((recipe) => (
-              <div key={recipe.id}>
-                <h3>{recipe.name}</h3>
-                <p>{recipe.description}</p>
-              </div>
+              <RecipeCardApi key={recipe.id} recipe={recipe} />
             ))}
           </div>
         )}

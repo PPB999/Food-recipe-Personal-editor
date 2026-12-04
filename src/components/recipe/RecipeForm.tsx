@@ -12,7 +12,7 @@ const emptyRecipeForm: RecipeFormValue = {
   name: "",
   image: "",
   description: "",
-  ingredients: [""],
+  ingredients: [{ name: "", amount: "" }],
   directions: [""],
 };
 
@@ -24,14 +24,18 @@ const RecipeForm = ({
   //collect all data in formValues
   const [formValues, setFormValues] = useState<RecipeFormValue>(() => ({
     ...(initialValue ?? emptyRecipeForm),
-    ingredients: [...(initialValue?.ingredients ?? [""])],
+    ingredients: (initialValue?.ingredients ?? [{ name: "", amount: "" }]).map(
+      (ingredient) => ({ ...ingredient }),
+    ),
     directions: [...(initialValue?.directions ?? [""])],
   }));
 
   useEffect(() => {
     setFormValues({
       ...(initialValue ?? emptyRecipeForm),
-      ingredients: [...(initialValue?.ingredients ?? [""])],
+      ingredients: (
+        initialValue?.ingredients ?? [{ name: "", amount: "" }]
+      ).map((ingredient) => ({ ...ingredient })),
       directions: [...(initialValue?.directions ?? [""])],
     });
   }, [initialValue]);
@@ -48,11 +52,15 @@ const RecipeForm = ({
   };
 
   //update ingredient
-  const handleChangeIngredient = (id: number, value: string) => {
+  const handleChangeIngredient = (
+    id: number,
+    field: "name" | "amount",
+    value: string,
+  ) => {
     setFormValues((prev) => ({
       ...prev,
       ingredients: prev.ingredients.map((ingredient, i) =>
-        i === id ? value : ingredient,
+        i === id ? { ...ingredient, [field]: value } : ingredient,
       ),
     }));
   };
@@ -61,7 +69,7 @@ const RecipeForm = ({
   const handleAddIngredient = () => {
     setFormValues((prev) => ({
       ...prev,
-      ingredients: [...prev.ingredients, ""],
+      ingredients: [...prev.ingredients, { name: "", amount: "" }],
     }));
   };
 
@@ -102,11 +110,15 @@ const RecipeForm = ({
   //submit recipe
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     onSubmit({
       ...formValues,
       ingredients: formValues.ingredients
-        .map((item) => item.trim())
-        .filter(Boolean),
+        .map((ingredient) => ({
+          name: ingredient.name.trim(),
+          amount: ingredient.amount.trim(),
+        }))
+        .filter((ingredient) => ingredient.name || ingredient.amount),
       directions: formValues.directions
         .map((item) => item.trim())
         .filter(Boolean),
@@ -134,6 +146,7 @@ const RecipeForm = ({
           <input
             className="w-full rounded-lg border border-stone-300 px-4 py-3 outline-none focus:border-[#B85C38] focus:ring-2 focus:ring-[#B85C38]/20"
             value={formValues.name}
+            id="recipe-name"
             required
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               handleStringChange("name", e.target.value)
@@ -151,6 +164,7 @@ const RecipeForm = ({
           <input
             className="w-full rounded-lg border border-stone-300 px-4 py-3 outline-none focus:border-[#B85C38] focus:ring-2 focus:ring-[#B85C38]/20"
             value={formValues.image}
+            id="recipe-image"
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               handleStringChange("image", e.target.value)
             }
@@ -167,6 +181,7 @@ const RecipeForm = ({
           <textarea
             className="w-full resize-y rounded-lg border border-stone-300 px-4 py-3 outline-none focus:border-[#B85C38] focus:ring-2 focus:ring-[#B85C38]/20"
             value={formValues.description}
+            id="recipe-description"
             rows={5}
             onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
               handleStringChange("description", e.target.value)
@@ -184,13 +199,23 @@ const RecipeForm = ({
               {id + 1}
             </span>
             <input
-              className="min-w-0 flex-1 rounded-lg border border-stone-300 px-4 py-3 outline-none focus:border-[#B85C38] focus:ring-2 focus:ring-[#B85C38]/20"
-              value={ingredient}
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 px-4 py-3"
+              value={ingredient.name}
               placeholder={`Ingredient NO. ${id + 1}`}
               aria-label={`Ingredient NO. ${id + 1}`}
               required
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                handleChangeIngredient(id, e.target.value)
+              onChange={(e) =>
+                handleChangeIngredient(id, "name", e.target.value)
+              }
+            />
+            <input
+              className="w-32 rounded-lg border border-stone-300 px-3 py-3"
+              value={ingredient.amount}
+              placeholder="Amount"
+              aria-label={`Amount for ingredient ${id + 1}`}
+              required
+              onChange={(e) =>
+                handleChangeIngredient(id, "amount", e.target.value)
               }
             />
             <button

@@ -6,10 +6,15 @@ export interface Recipe {
   // owner: string;
 }
 
+export interface RecipeIngredientFormValue {
+  name: string;
+  amount: string;
+}
+
 export interface RecipeFormValue {
   name: string;
   image?: string;
   description: string;
-  ingredients: string[];
+  ingredients: RecipeIngredientFormValue[];
   directions: string[];
 }

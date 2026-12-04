@@ -58,7 +58,9 @@ export const RecipeProvider = ({ children }: RecipeProviderProps) => {
       sourceRecipeID: recipe.ID,
       recipe: {
         ...recipe,
-        ingredients: [...recipe.ingredients],
+        ingredients: recipe.ingredients.map((ingredient) => ({
+          ...ingredient,
+        })),
         directions: [...recipe.directions],
       },
     };
@@ -81,7 +83,9 @@ export const RecipeProvider = ({ children }: RecipeProviderProps) => {
               recipe: {
                 ...item.recipe,
                 ...values,
-                ingredients: [...values.ingredients],
+                ingredients: values.ingredients.map((ingredient) => ({
+                  ...ingredient,
+                })),
                 directions: [...values.directions],
               },
             }

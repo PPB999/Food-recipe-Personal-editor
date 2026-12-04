@@ -24,6 +24,13 @@ export interface ApiRecipe {
   ingredients: ApiIngredient[];
 }
 
-export interface RecipeApiResponse {
+export interface RecipeApiListResponse {
   data: ApiRecipe[];
+}
+
+export interface RecipeApiDetailResponse {
+  data: ApiRecipe;
+  meta: {
+    language: string;
+  };
 }

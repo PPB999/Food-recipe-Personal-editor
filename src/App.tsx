@@ -8,6 +8,7 @@ import EditRecipeFormPage from "./pages/editRecipe/EditRecipePage";
 import MainLayout from "./components/layout/MainLayout";
 import CreateRecipeFormPage from "./pages/CreateRecipeFormPage/CreateRecipeFormPage";
 import { RecipeProvider } from "./context/RecipeContext";
+import ApiRecipeDetail from "./pages/ApiRecipeDetail/ApiRecipeDetail";
 
 function App() {
   const router = createBrowserRouter([
@@ -42,6 +43,10 @@ function App() {
         {
           path: "profile/collectionPage/:recipeID/edit",
           element: <EditRecipeFormPage />,
+        },
+        {
+          path: "api-recipe/:recipeID",
+          element: <ApiRecipeDetail />,
         },
       ],
     },
