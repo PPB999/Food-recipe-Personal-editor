@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { mockRecipes } from "../data/mockRecipes";
 import type { RecipeFormValue } from "../types/recipes";
+import type { ApiRecipe } from "../types/recipeApi";
+import { mapApiRecipeToFormValue } from "../utils/recipeMapper";
 
 type Recipe = RecipeFormValue & {
   ID: number;
@@ -11,6 +13,7 @@ interface RecipeContextValue {
   collectionRecipes: CollectionRecipeValue[];
   addRecipe: (values: RecipeFormValue) => void;
   saveCollectionRecipe: (recipe: Recipe) => void;
+  saveApiCollectionRecipe: (apiRecipe: ApiRecipe) => void;
   updateCollectionRecipe: (
     collectionID: number,
     values: RecipeFormValue,
@@ -18,8 +21,11 @@ interface RecipeContextValue {
   deleteCollectionRecipe: (collectionID: number) => void;
 }
 
+type RecipeSourceType = "local" | "api";
+
 interface CollectionRecipeValue {
   collectionID: number;
+  sourceType: RecipeSourceType;
   sourceRecipeID: number;
   recipe: Recipe;
 }
@@ -46,29 +52,56 @@ export const RecipeProvider = ({ children }: RecipeProviderProps) => {
   };
 
   const saveCollectionRecipe = (recipe: Recipe) => {
-    const alreadySaved = collectionRecipes.some(
-      (item) => item.sourceRecipeID === recipe.ID,
-    );
-    if (alreadySaved) {
-      console.log("Recipe already saved");
-      return;
-    }
-    const newCollectionRecipe: CollectionRecipeValue = {
-      collectionID: Date.now(),
-      sourceRecipeID: recipe.ID,
-      recipe: {
-        ...recipe,
-        ingredients: recipe.ingredients.map((ingredient) => ({
-          ...ingredient,
-        })),
-        directions: [...recipe.directions],
-      },
-    };
+    setCollectionRecipes((prevRecipes) => {
+      const alreadySaved = prevRecipes.some(
+        (item) =>
+          item.sourceType === "local" && item.sourceRecipeID === recipe.ID,
+      );
+      if (alreadySaved) {
+        console.log("Recipe already saved");
+        return prevRecipes;
+      }
+      const newCollectionRecipe: CollectionRecipeValue = {
+        collectionID: Date.now(),
+        sourceType: "local",
+        sourceRecipeID: recipe.ID,
+        recipe: {
+          ...recipe,
+          ingredients: recipe.ingredients.map((ingredient) => ({
+            ...ingredient,
+          })),
+          directions: [...recipe.directions],
+        },
+      };
+      return [...prevRecipes, newCollectionRecipe];
+    });
+  };
 
-    setCollectionRecipes((prevRecipes) => [
-      ...prevRecipes,
-      newCollectionRecipe,
-    ]);
+  const saveApiCollectionRecipe = (apiRecipe: ApiRecipe) => {
+    setCollectionRecipes((prevRecipes) => {
+      const alreadySaved = prevRecipes.some(
+        (item) =>
+          item.sourceType === "api" && item.sourceRecipeID === apiRecipe.id,
+      );
+      if (alreadySaved) {
+        console.log("Recipe already saved");
+        return prevRecipes;
+      }
+      const formValue = mapApiRecipeToFormValue(apiRecipe);
+
+      const newRecipe: Recipe = {
+        ...formValue,
+        ID: apiRecipe.id,
+      };
+
+      const newCollectionRecipe: CollectionRecipeValue = {
+        collectionID: Date.now(),
+        sourceType: "api",
+        sourceRecipeID: apiRecipe.id,
+        recipe: newRecipe,
+      };
+      return [...prevRecipes, newCollectionRecipe];
+    });
   };
 
   const updateCollectionRecipe = (
@@ -107,6 +140,7 @@ export const RecipeProvider = ({ children }: RecipeProviderProps) => {
         collectionRecipes,
         addRecipe,
         saveCollectionRecipe,
+        saveApiCollectionRecipe,
         updateCollectionRecipe,
         deleteCollectionRecipe,
       }}

@@ -19,11 +19,18 @@ const Collection = () => {
               to={`/profile/collectionPage/${item.collectionID}`}
               className="flex h-full w-40 flex-col overflow-hidden rounded-lg bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <img
-                src={item.recipe.image}
-                alt={item.recipe.name}
-                className="h-40 w-full object-cover"
-              />
+              {item.recipe.image ? (
+                <img
+                  src={item.recipe.image}
+                  alt={item.recipe.name}
+                  className="h-40 w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-40 w-full items-center justify-center bg-stone-100 text-sm text-stone-500">
+                  No image
+                </div>
+              )}
+
               <div className="p-4">
                 <p className="text-sm text-stone-500">
                   Collection NO.{item.collectionID}

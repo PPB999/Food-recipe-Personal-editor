@@ -9,6 +9,7 @@ export interface ApiIngredient {
 
 export interface ApiRecipe {
   id: number;
+  image?: string;
   name: string;
   description: string;
   difficulty: string;

@@ -38,11 +38,17 @@ const CollectionRecipe = () => {
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
       <section className="grid gap-8 md:grid-cols-2 md:items-center">
-        <img
-          src={recipe.image}
-          alt={recipe.name}
-          className="aspect-4/3 w-full rounded-2xl object-cover"
-        />
+        {recipe.image ? (
+          <img
+            src={recipe.image}
+            alt={recipe.name}
+            className="h-40 w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-40 w-full items-center justify-center bg-stone-100 text-sm text-stone-500">
+            No image
+          </div>
+        )}
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#B85C38]">
             Collection NO.{collectionItem.collectionID}
@@ -79,14 +85,16 @@ const CollectionRecipe = () => {
         <h2 className="text-2xl font-bold text-[#302A25]">Ingredients</h2>
         <ul className="mt-5 space-y-3">
           {recipe.ingredients
-            .filter((item) => item.trim() !== "")
+            .filter((ingredient) => ingredient.name.trim() !== "")
             .map((ingredient, index) => (
               <li
                 key={index}
-                className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4"
+                className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4"
               >
-                <span className="h-2 w-2 rounded-full bg-[#B85C38]" />
-                <span className="text-stone-700">{ingredient}</span>
+                <span className="text-stone-700">{ingredient.name}</span>
+                <span className="text-stone-500 shrink-0">
+                  {ingredient.amount}
+                </span>
               </li>
             ))}
         </ul>

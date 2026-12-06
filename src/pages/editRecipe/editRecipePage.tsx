@@ -1,6 +1,6 @@
 import RecipeForm from "../../components/recipe/RecipeForm";
 import type { RecipeFormValue } from "../../types/recipes";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { useRecipes } from "../../context/RecipeContext";
 
 const EditRecipeFormPage = () => {
@@ -10,13 +10,20 @@ const EditRecipeFormPage = () => {
   const collectionItem = collectionRecipes.find(
     (item) => item.collectionID === Number(recipeID),
   );
-  console.log("URL recipeID", recipeID);
-  console.log("Number", Number(recipeID));
-  console.log("Collection recipes", collectionRecipes);
-  console.log("Found collection item", collectionItem);
 
   if (!collectionItem) {
-    return <p>Recipe doesn't exist</p>;
+    return (
+      <>
+        <p>Recipe doesn't exist</p>;
+        <Link
+          to="/profile/collectionPage"
+          className="mt-6 inline-block text-sm text-[#B85C38] hover:underline"
+        >
+          Back to Collection
+        </Link>
+        ;
+      </>
+    );
   }
 
   const recipe = collectionItem.recipe;
